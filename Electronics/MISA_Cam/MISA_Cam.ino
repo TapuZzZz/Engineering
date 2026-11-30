@@ -10,10 +10,15 @@ void setup() {
 }
 
 void loop() {
-  updateStatusLed();
+  handleLedBlinking();
 
-  // checkConnectionState();
-  // checkCameraState();
-  // captureImage();
-  // sendImageToServer();
+  bool isConnected = checkConnectionState();
+  if (!isConnected) {
+    if (isWiFiLostTooLong()) {
+      failBoot("[loop] WiFi lost");
+    }
+    return;
+  }
+
+  sendImageToServer();
 }

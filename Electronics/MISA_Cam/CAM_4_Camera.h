@@ -59,3 +59,17 @@ bool initCamera() {
   Serial.println("[CAMERA] Init OK");
   return true;
 }
+
+camera_fb_t* captureFrame() {
+  camera_fb_t* frame = esp_camera_fb_get();
+
+  if (frame == nullptr) {
+    Serial.println("[CAMERA] Capture failed");
+  }
+
+  return frame;
+}
+
+void releaseFrame(camera_fb_t* frame) {
+  esp_camera_fb_return(frame);
+}

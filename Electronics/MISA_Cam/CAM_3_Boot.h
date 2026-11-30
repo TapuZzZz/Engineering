@@ -20,23 +20,24 @@ void bootSystem() {
   setCamState(CamState::BOOT);
 
   bool isCameraReady = initCamera();
-  if (isCameraReady == false) {
+  if (!isCameraReady) {
     failBoot("Camera init");
   }
 
   bool isWiFiConnected = connectToWiFi();
-  if (isWiFiConnected == false) {
+  if (!isWiFiConnected) {
     failBoot("WiFi connection");
   }
 
   bool isMdnsReady = startMdns();
-  if (isMdnsReady == false) {
+  if (!isMdnsReady) {
     failBoot("mDNS start");
   }
 
-  // Stage 2: find the MacBook and prepare UDP
-  // bool isServerConnected = connectToServer();
+  bool isServerConnected = connectToServer();
+  if (!isServerConnected) {
+    failBoot("Server connection");
+  }
 
-  setCamState(CamState::WAITING);
   Serial.println("[BOOT] System ready");
 }

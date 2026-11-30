@@ -57,7 +57,15 @@ void setCamState(CamState newState) {
   writeLedColor(pattern.color);
 }
 
-void updateStatusLed() {
+void updateCamState(CamState newState) {
+  if (currentCamState == newState) {
+    return;
+  }
+
+  setCamState(newState);
+}
+
+void handleLedBlinking() {
   LedPattern pattern = getLedPattern(currentCamState);
 
   if (pattern.isBlinking == false) {
