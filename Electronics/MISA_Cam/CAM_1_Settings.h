@@ -25,9 +25,10 @@ const int CAM_PIN_D7 = 16;
 
 // ---- Camera driver settings ----
 const int PIN_NOT_USED = -1;
-const int XCLK_FREQ_HZ = 20000000;
+const int XCLK_FREQ_HZ = 15000000;
 const int JPEG_QUALITY = 12;
 const int FRAME_BUFFER_COUNT = 2;
+const size_t JPEG_BUFFER_SIZE_BYTES = 128 * 1024;
 
 // ---- LED Status ----
 const int LED_PIN = 48;
@@ -67,11 +68,11 @@ const uint16_t CAMERA_UDP_LOCAL_PORT = 30000;
 const unsigned long SERVER_LOOKUP_TIMEOUT_MS = 2000;
 
 // ---- Frame Sending ----
-const unsigned long TARGET_FPS = 15;
+const unsigned long TARGET_FPS = 20;
 const unsigned long FRAME_INTERVAL_MS = 1000 / TARGET_FPS;
-const int CAPTURE_MAX_CONSECUTIVE_FAILURES = 10;
 const size_t CHUNK_HEADER_SIZE = 6;
 const size_t CHUNK_DATA_MAX_SIZE = 1400;
-const unsigned long CHUNK_SEND_DELAY_MS = 1;
+const int CAPTURE_MAX_CONSECUTIVE_FAILURES = 10;
+const unsigned long CHUNK_SEND_DELAY_MS = 2;
 const int CHUNK_SEND_MAX_ATTEMPTS = 3;
-const unsigned long CHUNK_RETRY_DELAY_MS = 2;
+const unsigned long CHUNK_RETRY_DELAY_MS = 5;

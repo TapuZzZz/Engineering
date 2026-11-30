@@ -32,12 +32,13 @@ camera_config_t createCameraConfig() {
 
   config.xclk_freq_hz = XCLK_FREQ_HZ;
   config.pixel_format = PIXFORMAT_JPEG;
-  config.frame_size = FRAMESIZE_SVGA;
+  config.frame_size = FRAMESIZE_VGA;
   config.jpeg_quality = JPEG_QUALITY;
 
   config.grab_mode = CAMERA_GRAB_LATEST;
   config.fb_location = CAMERA_FB_IN_PSRAM;
   config.fb_count = FRAME_BUFFER_COUNT;
+  config.jpeg_buffer_size = JPEG_BUFFER_SIZE_BYTES;
 
   return config;
 }

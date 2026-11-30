@@ -19,11 +19,6 @@ void bootSystem() {
   Serial.begin(SERIAL_BAUD_RATE);
   setCamState(CamState::BOOT);
 
-  bool isCameraReady = initCamera();
-  if (!isCameraReady) {
-    failBoot("Camera init");
-  }
-
   bool isWiFiConnected = connectToWiFi();
   if (!isWiFiConnected) {
     failBoot("WiFi connection");
@@ -37,6 +32,11 @@ void bootSystem() {
   bool isServerConnected = connectToServer();
   if (!isServerConnected) {
     failBoot("Server connection");
+  }
+
+  bool isCameraReady = initCamera();
+  if (!isCameraReady) {
+    failBoot("Camera init");
   }
 
   Serial.println("[BOOT] System ready");
