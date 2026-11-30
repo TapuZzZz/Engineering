@@ -4,9 +4,9 @@
 const int SERIAL_BAUD_RATE = 115200;
 
 // ---- Camera clock & control ----
-const int CAM_PIN_XCLK  = 15;
-const int CAM_PIN_SIOD  = 4;
-const int CAM_PIN_SIOC  = 5;
+const int CAM_PIN_XCLK = 15;
+const int CAM_PIN_SIOD = 4;
+const int CAM_PIN_SIOC = 5;
 
 // ---- Camera sync ----
 const int CAM_PIN_PCLK  = 13;
@@ -35,10 +35,26 @@ const uint8_t LED_BRIGHTNESS = 40;
 const unsigned long LED_BLINK_FAST_MS = 200;
 const unsigned long LED_BLINK_SLOW_MS = 600;
 
+// ---- Boot ----
+const unsigned long BOOT_RESTART_DELAY_MS = 5000;
+
 // ---- Camera State ----
 enum class CamState {
-  INITIALIZING,
+  BOOT,
   WAITING,
   STREAMING,
   ERROR,
 };
+
+// ---- WiFi ----
+struct WiFiNetwork {
+  const char* name;
+  const char* password;
+};
+
+// List of WiFi networks to try connecting to (In "CAM_0_Secrets.h") Named: WIFI_NETWORKS
+const unsigned long WIFI_CONNECT_TIMEOUT_MS = 10000;
+const unsigned long WIFI_STATUS_CHECK_INTERVAL_MS = 250;
+
+// ---- mDNS ----
+const char* const MDNS_CAMERA_HOSTNAME = "misa-cam";
