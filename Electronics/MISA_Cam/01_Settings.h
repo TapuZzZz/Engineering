@@ -1,4 +1,5 @@
 #pragma once
+
 #include <Arduino.h>
 
 const int SERIAL_BAUD_RATE = 115200;
