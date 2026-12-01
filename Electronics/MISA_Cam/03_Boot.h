@@ -1,10 +1,10 @@
 #pragma once
 
 #include <Arduino.h>
-#include "CAM_1_Settings.h"
-#include "CAM_2_StatusLed.h"
-#include "CAM_4_Camera.h"
-#include "CAM_5_Network.h"
+#include "01_Settings.h"
+#include "02_StatusLed.h"
+#include "04_Camera.h"
+#include "05_Network.h"
 
 void failBoot(const char* failureReason) {
   Serial.printf("[BOOT] Failed: %s\n", failureReason);

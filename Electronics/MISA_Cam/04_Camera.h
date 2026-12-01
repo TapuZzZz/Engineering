@@ -2,7 +2,7 @@
 
 #include <Arduino.h>
 #include "esp_camera.h"
-#include "CAM_1_Settings.h"
+#include "01_Settings.h"
 
 camera_config_t createCameraConfig() {
   camera_config_t config = {};

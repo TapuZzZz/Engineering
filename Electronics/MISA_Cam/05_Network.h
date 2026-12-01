@@ -4,9 +4,9 @@
 #include <WiFi.h>
 #include <WiFiUdp.h>
 #include <ESPmDNS.h>
-#include "CAM_0_Secrets.h"
-#include "CAM_1_Settings.h"
-#include "CAM_2_StatusLed.h"
+#include "00_Secrets.h"
+#include "01_Settings.h"
+#include "02_StatusLed.h"
 
 bool tryConnectToWiFiNetwork(WiFiNetwork network) {
   Serial.printf("[WIFI] Trying network: %s\n", network.name);
