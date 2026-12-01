@@ -1,7 +1,7 @@
 #pragma once
 
 #include <Arduino.h>
-#include "CAM_1_Settings.h"
+#include "01_Settings.h"
 
 struct LedColor {
   uint8_t red;
