@@ -6,3 +6,7 @@ PACKET_MAX_SIZE = 2048
 
 # ---- Frame Chunks ----
 CHUNK_HEADER_SIZE = 6
+
+# ---- Connection & FPS ----
+CAM_DISCONNECT_TIMEOUT_S = 3.0
+FPS_WINDOW_S = 1.0

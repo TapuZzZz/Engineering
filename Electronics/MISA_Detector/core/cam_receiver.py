@@ -3,6 +3,7 @@ import struct
 import threading
 import cv2
 import numpy as np
+import time
 from core import cam_settings as cs
 
 def create_udp_socket():
@@ -46,6 +47,10 @@ class CamReceiver:
         self.latest_image = None
         self.lock = threading.Lock()
         self.thread = threading.Thread(target=self.receive_loop, daemon=True)
+        self.last_frame_time = 0.0
+        self.fps = 0.0
+        self.fps_frame_count = 0
+        self.fps_window_start = time.monotonic()
 
     def start(self):
         self.thread.start()
@@ -81,9 +86,31 @@ class CamReceiver:
         image = rotate_image(image)
         with self.lock:
             self.latest_image = image
+            self.last_frame_time = time.monotonic()
+        self.update_fps()
 
     def get_latest_image(self):
         with self.lock:
             image = self.latest_image
             self.latest_image = None
         return image
+
+    def update_fps(self):
+        self.fps_frame_count += 1
+        elapsed = time.monotonic() - self.fps_window_start
+        if elapsed < cs.FPS_WINDOW_S:
+            return
+
+        with self.lock:
+            self.fps = self.fps_frame_count / elapsed
+        self.fps_frame_count = 0
+        self.fps_window_start = time.monotonic()
+
+    def get_fps(self):
+        with self.lock:
+            return self.fps
+
+    def is_connected(self):
+        with self.lock:
+            time_since_last_frame = time.monotonic() - self.last_frame_time
+        return time_since_last_frame < cs.CAM_DISCONNECT_TIMEOUT_S
