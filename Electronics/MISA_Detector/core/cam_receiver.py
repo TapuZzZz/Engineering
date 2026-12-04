@@ -1,5 +1,6 @@
 import socket
 import struct
+import threading
 import cv2
 import numpy as np
 from core import cam_settings as cs
@@ -35,3 +36,54 @@ def decode_jpeg(jpeg_bytes):
 
 def rotate_image(image):
     return cv2.rotate(image, cv2.ROTATE_90_CLOCKWISE)
+
+
+class CamReceiver:
+    def __init__(self):
+        self.sock = create_udp_socket()
+        self.current_frame_id = None
+        self.chunks = {}
+        self.latest_image = None
+        self.lock = threading.Lock()
+        self.thread = threading.Thread(target=self.receive_loop, daemon=True)
+
+    def start(self):
+        self.thread.start()
+
+    def receive_loop(self):
+        while True:
+            packet = receive_packet(self.sock)
+            if packet is None:
+                continue
+            self.handle_packet(packet)
+
+    def handle_packet(self, packet):
+        frame_id, chunk_index, chunk_count, chunk_data = parse_header(packet)
+
+        if frame_id != self.current_frame_id:
+            self.current_frame_id = frame_id
+            self.chunks = {}
+
+        self.chunks[chunk_index] = chunk_data
+
+        if not is_frame_complete(self.chunks, chunk_count):
+            return
+
+        jpeg_bytes = assemble_jpeg(self.chunks, chunk_count)
+        self.chunks = {}
+        self.publish_frame(jpeg_bytes)
+
+    def publish_frame(self, jpeg_bytes):
+        image = decode_jpeg(jpeg_bytes)
+        if image is None:
+            return
+
+        image = rotate_image(image)
+        with self.lock:
+            self.latest_image = image
+
+    def get_latest_image(self):
+        with self.lock:
+            image = self.latest_image
+            self.latest_image = None
+        return image
