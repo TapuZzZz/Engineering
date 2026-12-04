@@ -2,6 +2,7 @@ import socket
 from zeroconf import Zeroconf, ServiceInfo
 from core import net_settings as ns
 
+
 def get_local_ip():
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
         sock.connect((ns.ROUTE_CHECK_IP, ns.ROUTE_CHECK_PORT))

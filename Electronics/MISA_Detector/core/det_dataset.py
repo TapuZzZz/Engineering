@@ -3,6 +3,7 @@ from pathlib import Path
 import cv2
 from core import det_settings
 
+
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 def get_dataset_dir():

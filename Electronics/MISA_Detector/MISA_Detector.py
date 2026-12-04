@@ -4,10 +4,11 @@ from core import cam_receiver
 from core import det_settings
 from core import det_dataset
 
+
 def choose_run_mode():
     print("Choose mode:")
-    print("  1 - Collect images")
-    print("  2 - Detect")
+    print("  1 ->> Collect images")
+    print("  2 ->> Detect")
 
     while True:
         choice = input("> ")
@@ -41,13 +42,14 @@ def main():
     zc, info = net_mdns.start_mdns()
 
     try:
-        cam = cam_receiver.CamReceiver()
+        cam = cam_receiver.CamReceiver()  
         cam.start()
 
         if run_mode == det_settings.RunMode.COLLECT:
             run_collect_mode(cam)
         elif run_mode == det_settings.RunMode.DETECT:
             run_detect_mode(cam)
+            
     finally:    
         cv2.destroyAllWindows()
         net_mdns.stop_mdns(zc, info)
