@@ -3,3 +3,10 @@
 zeroconf
 opencv-python
 numpy
+--extra-index-url https://download.pytorch.org/whl/cu128
+torch
+torchvision
+ultralytics
+kagglehub
+pandas
+ipykernel
