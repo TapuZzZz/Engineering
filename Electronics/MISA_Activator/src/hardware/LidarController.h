@@ -1,13 +1,19 @@
 #pragma once
 
 #include <Arduino.h>
-#include "01_Settings.h"
 
-class LidarSensor {
+class LidarController {
 public:
+  static LidarController& getInstance() {
+    static LidarController instance;
+    return instance;
+  }
+
+  LidarController(const LidarController&) = delete;
+  LidarController& operator=(const LidarController&) = delete;
+
   void init() {
-    Serial2.begin(LIDAR_BAUD_RATE, SERIAL_8N1, LIDAR_RX_PIN, LIDAR_TX_PIN);
-    Serial.println("[LIDAR] Ready");
+    Serial2.begin(baudRate, SERIAL_8N1, rxPin, txPin);
   }
 
   void update() {
@@ -25,20 +31,31 @@ public:
   }
 
   bool isValid() {
-    bool isFresh = millis() - lastFrameTimeMs < LIDAR_DATA_TIMEOUT_MS;
-    bool isStrongEnough = strength >= LIDAR_MIN_STRENGTH && strength != 0xFFFF;
+    bool isFresh = millis() - lastFrameTimeMs < dataTimeoutMs;
+    bool isStrongEnough = strength >= minStrength && strength != 0xFFFF;
     return isFresh && isStrongEnough;
   }
 
 private:
-  uint8_t frame[LIDAR_FRAME_SIZE];
+  LidarController() {}
+
+  static const int frameSize = 9;
+
+  const int rxPin = 16;
+  const int txPin = 17;
+  const unsigned long baudRate = 115200;
+  const uint8_t headerByte = 0x59;
+  const uint16_t minStrength = 100;
+  const unsigned long dataTimeoutMs = 500;
+
+  uint8_t frame[frameSize];
   int frameIndex = 0;
   uint16_t distanceCm = 0;
   uint16_t strength = 0;
   unsigned long lastFrameTimeMs = 0;
 
   void addByte(uint8_t value) {
-    if (frameIndex < 2 && value != LIDAR_HEADER_BYTE) {
+    if (frameIndex < 2 && value != headerByte) {
       frameIndex = 0;
       return;
     }
@@ -46,11 +63,12 @@ private:
     frame[frameIndex] = value;
     frameIndex++;
 
-    if (frameIndex < LIDAR_FRAME_SIZE) {
+    if (frameIndex < frameSize) {
       return;
     }
 
     frameIndex = 0;
+
     if (isChecksumValid()) {
       parseFrame();
     }
@@ -58,10 +76,12 @@ private:
 
   bool isChecksumValid() {
     uint8_t sum = 0;
-    for (int i = 0; i < LIDAR_FRAME_SIZE - 1; i++) {
+
+    for (int i = 0; i < frameSize - 1; i++) {
       sum += frame[i];
     }
-    return sum == frame[LIDAR_FRAME_SIZE - 1];
+
+    return sum == frame[frameSize - 1];
   }
 
   void parseFrame() {
