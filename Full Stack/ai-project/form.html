@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>חיזוי סוג פינגווין</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css">
+</head>
+<body class="bg-light">
+  <div class="container py-5" style="max-width: 520px">
+    <div class="card shadow-sm border-0">
+      <div class="card-body p-4">
+        <h1 class="h3 mb-1">איזה פינגווין זה?</h1>
+        <p class="text-secondary mb-4">הכנס ארבע מידות והמודל ינחש את הסוג</p>
+
+        <form action="/predict" method="get">
+          <label class="form-label" for="bill_length">אורך מקור (מ"מ)</label>
+          <input class="form-control mb-3" type="number" step="any" min="32" max="60" id="bill_length" name="bill_length" placeholder="32 - 60" required>
+
+          <label class="form-label" for="bill_depth">עומק מקור (מ"מ)</label>
+          <input class="form-control mb-3" type="number" step="any" min="13" max="22" id="bill_depth" name="bill_depth" placeholder="13 - 22" required>
+
+          <label class="form-label" for="flipper">אורך סנפיר (מ"מ)</label>
+          <input class="form-control mb-3" type="number" step="any" min="172" max="231" id="flipper" name="flipper" placeholder="172 - 231" required>
+
+          <label class="form-label" for="mass">משקל (גרם)</label>
+          <input class="form-control mb-4" type="number" step="any" min="2700" max="6300" id="mass" name="mass" placeholder="2700 - 6300" required>
+
+          <button class="btn btn-primary w-100">חזה</button>
+        </form>
+
+        <div id="result" class="alert alert-success text-center mt-3 d-none"></div>
+        <div class="text-center mt-3">
+          <a class="me-3" href="/">עמוד הבית</a>
+          <a href="/history-page">היסטוריה</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function showPrediction(event) {
+      event.preventDefault();
+      const params = new URLSearchParams(new FormData(event.target));
+      const response = await fetch("/predict?" + params);
+      const data = await response.json();
+      const result = document.getElementById("result");
+      result.textContent = "הסוג הוא: " + data.prediction;
+      result.classList.remove("d-none");
+    }
+    document.querySelector("form").addEventListener("submit", showPrediction);
+  </script>
+</body>
+</html>
