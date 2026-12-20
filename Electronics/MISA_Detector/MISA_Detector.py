@@ -1,57 +1,64 @@
 import cv2
-from core import net_mdns
-from core import cam_receiver
-from core import det_model
-from core import ui_overlay
+import numpy as np
 
-WINDOW_NAME = "MISA CAM"
-QUIT_KEY = "q"
-
-
-def quit_requested():
-    return cv2.waitKey(1) & 0xFF == ord(QUIT_KEY)
+from core.cam.frame_builder import FrameBuilder
+from core.cam.frame_receiver import FrameReceiver
+from core.model.modelApi import PersonDetector
+from core.server.mdns_publisher import MdnsPublisher
 
 
-class MisaViewer:
-    def __init__(self):
-        self._cam = cam_receiver.CamReceiver()
-        self._detector = det_model.AircraftDetector()
-        self._fps_meter = ui_overlay.FpsMeter()
+def decode_frame(frame):
+    return cv2.imdecode(np.frombuffer(frame, dtype=np.uint8), cv2.IMREAD_COLOR)
 
-    def start(self):
-        self._cam.start()
 
-    def step(self):
-        image = self._cam.get_latest_image()
-        if image is not None:
-            cv2.imshow(WINDOW_NAME, self._handle_frame(image))
+def rotate_frame(image):
+    return cv2.rotate(image, cv2.ROTATE_90_CLOCKWISE)
 
-    def _handle_frame(self, image):
-        detections = self._detector.detect(image)
-        self._fps_meter.tick()
-        det_model.draw_detections(image, detections)
-        ui_overlay.draw_status(image, self._status_lines(detections))
-        return image
 
-    def _status_lines(self, detections):
-        return [
-            f"CAM {self._cam.get_fps():.1f} fps | DET {self._fps_meter.fps:.1f} fps",
-            f"Aircraft: {len(detections)}",
-        ]
+def show_frame(image):
+    cv2.imshow("MISA CAM", image)
+    cv2.waitKey(1)
+
+
+def handle_frame(frame, detector):
+    image = decode_frame(frame)
+
+    if image is None:
+        return
+
+    image = rotate_frame(image)
+    result = detector.detect(image)
+
+    show_frame(detector.draw(result))
+
+def receive_frames(receiver, builder, detector):
+    while True:
+        packet = receiver.receive_packet()
+
+        if packet is None:
+            continue
+
+        frame = builder.add_packet(packet)
+
+        if frame is not None:
+            handle_frame(frame, detector)
 
 
 def main():
-    zc, info = net_mdns.start_mdns()
+    receiver = FrameReceiver()
+    builder = FrameBuilder()
+    publisher = MdnsPublisher()
+    detector = PersonDetector()
 
     try:
-        viewer = MisaViewer()
-        viewer.start()
-        while not quit_requested():
-            viewer.step()
-
+        publisher.publish()
+        receive_frames(receiver, builder, detector)
+    except KeyboardInterrupt:
+        print("Stopped")
     finally:
-        cv2.destroyAllWindows()
-        net_mdns.stop_mdns(zc, info)
+        publisher.close()
+        receiver.close()
+
 
 if __name__ == "__main__":
     main()

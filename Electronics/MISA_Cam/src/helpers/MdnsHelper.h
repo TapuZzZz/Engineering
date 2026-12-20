@@ -20,6 +20,6 @@ public:
 
 private:
   inline static const char* const _hostName = "misa-cam";
-  inline static const char* const _serverName = "misa-macbook-server";
+  inline static const char* const _serverName = "misa-server";
   inline static const uint32_t _lookupTimeoutMs = 2000;
 };

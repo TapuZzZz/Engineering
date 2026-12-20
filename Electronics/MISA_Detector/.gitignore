@@ -1,3 +1,3 @@
 .venv/
-data/
-yolo26l.pt
+.vscode/
+__pycache__
