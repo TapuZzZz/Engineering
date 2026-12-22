@@ -35,7 +35,7 @@ public:
     setState(newState);
   }
 
-  void update() {
+  void updateBlink() {
     unsigned long blinkMs = getBlinkMs(currentState);
 
     if (blinkMs == 0) {

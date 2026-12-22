@@ -15,7 +15,7 @@ class FrameReceiver:
 
     def receive_packet(self):
         try:
-            packet, address = self._socket.recvfrom(self._MAX_PACKET_SIZE)
+            packet, _ = self._socket.recvfrom(self._MAX_PACKET_SIZE)
             return packet
         except TimeoutError:
             return None

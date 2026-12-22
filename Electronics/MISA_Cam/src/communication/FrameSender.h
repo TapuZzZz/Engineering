@@ -10,7 +10,7 @@ public:
   static bool begin(IPAddress serverIp) {
     _serverIp = serverIp;
 
-    return _udp.begin(_localPort);
+    return _udp.begin(_anyFreePort);
   }
 
   static bool sendFrame(camera_fb_t* frame) {
@@ -27,7 +27,7 @@ private:
   inline static uint16_t _frameId = 0;
 
   inline static const uint16_t _serverPort = 46000;
-  inline static const uint16_t _localPort = 30000;
+  inline static const uint16_t _anyFreePort = 0;
 
   inline static const size_t _headerSize = 6;
   inline static const size_t _chunkDataMaxSize = 1400;

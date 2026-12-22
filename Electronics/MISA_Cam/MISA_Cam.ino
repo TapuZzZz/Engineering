@@ -4,8 +4,10 @@
 #include "src/hardware/StatusLed.h"
 #include "src/hardware/CameraController.h"
 #include "src/communication/FrameSender.h"
+#include "src/communication/KeepAliveServer.h"
 
-const unsigned long frameIntervalMs = 1000 / 20;
+const unsigned int fpsTarget = 22;
+const unsigned long frameIntervalMs = 1000 / fpsTarget;
 unsigned long lastFrameMs = 0;
 
 const int maxCaptureFailures = 10;
@@ -19,6 +21,10 @@ unsigned long wifiLostMs = 0;
 
 void setup() {
   StatusLed::getInstance().setState(CamState::BOOT);
+
+  if (!CameraController::getInstance().init()) {
+    restartSystem();
+  }
 
   if (!WifiHelper::begin()) {
     restartSystem();
@@ -38,15 +44,21 @@ void setup() {
     restartSystem();
   }
 
-  if (!CameraController::getInstance().init()) {
+  if (!KeepAliveServer::begin(serverIp)) {
     restartSystem();
   }
 }
 
 void loop() {
-  StatusLed::getInstance().update();
+  StatusLed::getInstance().updateBlink();
 
   if (!checkWifi()) {
+    return;
+  }
+
+  KeepAliveServer::update();
+  if (!KeepAliveServer::isComputerAlive()) {
+    StatusLed::getInstance().updateState(CamState::WAITING);
     return;
   }
 
@@ -56,10 +68,15 @@ void loop() {
 void restartSystem() {
   StatusLed::getInstance().setState(CamState::ERROR);
 
-  delay(restartDelayMs);
+  unsigned long restartStartMs = millis();
+
+  while (millis() - restartStartMs < restartDelayMs) {
+    StatusLed::getInstance().updateBlink();
+  }
 
   ESP.restart();
 }
+
 
 bool checkWifi() {
   if (WifiHelper::isConnected()) {
