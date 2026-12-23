@@ -1,39 +1,30 @@
 import socket
-
+import time
+import threading
 
 class KeepAlive:
     _CAM_PORT = 45000
     _TIMEOUT_SECONDS = 1
-    _MAX_REPLY_SIZE = 1024
+    _INTERVAL_SECONDS = 1
 
-    def __init__(self, cam_ip):
-        self._cam_ip = cam_ip
-        self._socket = None
+    def __init__(self, cam_host):
+        self._cam_host = cam_host
 
-    def keep_alive_cam(self):
-        try:
-            self._connect_if_needed()
-            self._send_message()
-            self._receive_reply()
-            return True
-        except OSError:
-            self.close()
-            return False
+    def _send_keep_alive(self):
+        address = (self._cam_host, self._CAM_PORT)
 
-    def close(self):
-        if self._socket is not None:
-            self._socket.close()
-            self._socket = None
-
-    def _connect_if_needed(self):
-        if self._socket is None:
-            address = (self._cam_ip, self._CAM_PORT)
-            self._socket = socket.create_connection(address, self._TIMEOUT_SECONDS)
-
-    def _send_message(self):
-        self._socket.sendall(b"Keep-Alive\n")
-
-    def _receive_reply(self):
-        reply = self._socket.recv(self._MAX_REPLY_SIZE)
-        if reply == b"":
-            raise ConnectionError("camera disconnected")
+        with socket.create_connection(address, self._TIMEOUT_SECONDS) as cam_socket:
+            cam_socket.sendall(b"Keep-Alive\n")
+    
+    def _run(self):
+        while True:
+            self._send_keep_alive()
+            time.sleep(self._INTERVAL_SECONDS)
+            try:
+                self._send_keep_alive()
+            except OSError:
+                print("camera is not responding")
+                
+    def start(self):
+        thread = threading.Thread(target=self._run, daemon=True)
+        thread.start()
