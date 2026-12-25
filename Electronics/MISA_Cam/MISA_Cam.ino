@@ -10,9 +10,6 @@ const unsigned int fpsTarget = 22;
 const unsigned long frameIntervalMs = 1000 / fpsTarget;
 unsigned long lastFrameMs = 0;
 
-const int maxCaptureFailures = 10;
-int captureFailures = 0;
-
 const unsigned long restartDelayMs = 5000;
 
 const unsigned long wifiLostTimeoutMs = 10000;
@@ -77,7 +74,7 @@ void restartSystem() {
   ESP.restart();
 }
 
-
+// ? should be in the (WifiHelper.h)
 bool checkWifi() {
   if (WifiHelper::isConnected()) {
     isWifiLost = false;
@@ -98,6 +95,7 @@ bool checkWifi() {
   return false;
 }
 
+// ? should be in the (FrameSender.h)
 void sendNextFrame() {
   if (millis() - lastFrameMs < frameIntervalMs) {
     return;
@@ -108,11 +106,8 @@ void sendNextFrame() {
   camera_fb_t* frame = CameraController::getInstance().capture();
 
   if (frame == nullptr) {
-    handleCaptureFailure();
     return;
   }
-
-  captureFailures = 0;
 
   bool sent = FrameSender::sendFrame(frame);
 
@@ -120,15 +115,5 @@ void sendNextFrame() {
 
   if (sent) {
     StatusLed::getInstance().updateState(CamState::STREAMING);
-  }
-}
-
-void handleCaptureFailure() {
-  captureFailures++;
-
-  StatusLed::getInstance().updateState(CamState::ERROR);
-
-  if (captureFailures >= maxCaptureFailures) {
-    restartSystem();
   }
 }

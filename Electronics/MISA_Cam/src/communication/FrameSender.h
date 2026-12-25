@@ -15,7 +15,6 @@ public:
 
   static bool sendFrame(camera_fb_t* frame) {
     bool sent = sendAllChunks(frame);
-
     _frameId++;
 
     return sent;
