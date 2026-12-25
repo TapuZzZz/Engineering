@@ -1,4 +1,3 @@
-#include "src/helpers/Types.h"
 #include "src/helpers/WifiHelper.h"
 #include "src/helpers/MdnsHelper.h"
 #include "src/hardware/StatusLed.h"
@@ -16,10 +15,11 @@ const unsigned long wifiLostTimeoutMs = 10000;
 bool isWifiLost = false;
 unsigned long wifiLostMs = 0;
 
+
 void setup() {
   StatusLed::getInstance().setState(CamState::BOOT);
 
-  if (!CameraController::getInstance().init()) {
+  if (!CameraController::init()) {
     restartSystem();
   }
 
@@ -46,6 +46,7 @@ void setup() {
   }
 }
 
+
 void loop() {
   StatusLed::getInstance().updateBlink();
 
@@ -62,6 +63,9 @@ void loop() {
   sendNextFrame();
 }
 
+// * helper functions - keep the main loop clean
+// ! they stay here and not inside a class, because each one combines several classes
+
 void restartSystem() {
   StatusLed::getInstance().setState(CamState::ERROR);
 
@@ -74,7 +78,6 @@ void restartSystem() {
   ESP.restart();
 }
 
-// ? should be in the (WifiHelper.h)
 bool checkWifi() {
   if (WifiHelper::isConnected()) {
     isWifiLost = false;
@@ -95,7 +98,6 @@ bool checkWifi() {
   return false;
 }
 
-// ? should be in the (FrameSender.h)
 void sendNextFrame() {
   if (millis() - lastFrameMs < frameIntervalMs) {
     return;
@@ -103,15 +105,16 @@ void sendNextFrame() {
 
   lastFrameMs = millis();
 
-  camera_fb_t* frame = CameraController::getInstance().capture();
+  camera_fb_t* frame = CameraController::capture();
 
   if (frame == nullptr) {
+    StatusLed::getInstance().updateState(CamState::ERROR);
     return;
   }
 
   bool sent = FrameSender::sendFrame(frame);
 
-  CameraController::getInstance().release(frame);
+  CameraController::release(frame);
 
   if (sent) {
     StatusLed::getInstance().updateState(CamState::STREAMING);

@@ -5,15 +5,12 @@
 
 class CameraController {
 public:
-  static CameraController& getInstance() {
-    static CameraController instance;
-    return instance;
-  }
+  // ! static class - blocks creating objects
+  CameraController() = delete;
 
-  CameraController(const CameraController&) = delete;
-  CameraController& operator=(const CameraController&) = delete;
-
-  bool init() {
+  // * creates the config and initializes the camera
+  static bool init() {
+    // ! can't work properly without extra RAM
     if (!psramFound()) {
       return false;
     }
@@ -24,75 +21,76 @@ public:
     return result == ESP_OK;
   }
 
-  camera_fb_t* capture() {
+  // * every captured frame must be returned with release()
+  static camera_fb_t* capture() {
     return esp_camera_fb_get();
   }
 
-  void release(camera_fb_t* frame) {
+  // * returns the frame buffer to the camera
+  static void release(camera_fb_t* frame) {
     esp_camera_fb_return(frame);
   }
 
 private:
-  CameraController() {}
+  inline static const int _pinXclk = 15;
+  inline static const int _pinSda = 4;
+  inline static const int _pinScl = 5;
 
-  const int pinXclk = 15;
-  const int pinSda = 4;
-  const int pinScl = 5;
+  inline static const int _pinPclk = 13;
+  inline static const int _pinVsync = 6;
+  inline static const int _pinHref = 7;
 
-  const int pinPclk = 13;
-  const int pinVsync = 6;
-  const int pinHref = 7;
+  inline static const int _pinD0 = 11;
+  inline static const int _pinD1 = 9;
+  inline static const int _pinD2 = 8;
+  inline static const int _pinD3 = 10;
+  inline static const int _pinD4 = 12;
+  inline static const int _pinD5 = 18;
+  inline static const int _pinD6 = 17;
+  inline static const int _pinD7 = 16;
 
-  const int pinD0 = 11;
-  const int pinD1 = 9;
-  const int pinD2 = 8;
-  const int pinD3 = 10;
-  const int pinD4 = 12;
-  const int pinD5 = 18;
-  const int pinD6 = 17;
-  const int pinD7 = 16;
+  inline static const int _pinNotUsed = -1;
+  inline static const int _xclkFreqHz = 15000000;
+  inline static const int _jpegQuality = 12;
+  inline static const int _frameBufferCount = 2;
+  inline static const size_t _jpegBufferSize = 128 * 1024;
+  inline static const framesize_t _frameSize = FRAMESIZE_VGA;
 
-  const int pinNotUsed = -1;
-  const int xclkFreqHz = 15000000;
-  const int jpegQuality = 12;
-  const int frameBufferCount = 2;
-  const size_t jpegBufferSize = 128 * 1024;
-
-  camera_config_t createConfig() {
+  static camera_config_t createConfig() {
     camera_config_t config = {};
 
     config.ledc_channel = LEDC_CHANNEL_0;
     config.ledc_timer = LEDC_TIMER_0;
 
-    config.pin_d0 = pinD0;
-    config.pin_d1 = pinD1;
-    config.pin_d2 = pinD2;
-    config.pin_d3 = pinD3;
-    config.pin_d4 = pinD4;
-    config.pin_d5 = pinD5;
-    config.pin_d6 = pinD6;
-    config.pin_d7 = pinD7;
+    config.pin_d0 = _pinD0;
+    config.pin_d1 = _pinD1;
+    config.pin_d2 = _pinD2;
+    config.pin_d3 = _pinD3;
+    config.pin_d4 = _pinD4;
+    config.pin_d5 = _pinD5;
+    config.pin_d6 = _pinD6;
+    config.pin_d7 = _pinD7;
 
-    config.pin_xclk = pinXclk;
-    config.pin_pclk = pinPclk;
-    config.pin_vsync = pinVsync;
-    config.pin_href = pinHref;
+    config.pin_xclk = _pinXclk;
+    config.pin_pclk = _pinPclk;
+    config.pin_vsync = _pinVsync;
+    config.pin_href = _pinHref;
 
-    config.pin_sccb_sda = pinSda;
-    config.pin_sccb_scl = pinScl;
+    config.pin_sccb_sda = _pinSda;
+    config.pin_sccb_scl = _pinScl;
 
-    config.pin_pwdn = pinNotUsed;
-    config.pin_reset = pinNotUsed;
+    config.pin_pwdn = _pinNotUsed;
+    config.pin_reset = _pinNotUsed;
 
-    config.xclk_freq_hz = xclkFreqHz;
+    config.xclk_freq_hz = _xclkFreqHz;
     config.pixel_format = PIXFORMAT_JPEG;
-    config.frame_size = FRAMESIZE_VGA;
-    config.jpeg_quality = jpegQuality;
+    config.frame_size = _frameSize;
+    config.jpeg_quality = _jpegQuality; // * a lower number means better quality and a bigger image
 
     config.grab_mode = CAMERA_GRAB_LATEST;
     config.fb_location = CAMERA_FB_IN_PSRAM;
-    config.fb_count = frameBufferCount;
-    config.jpeg_buffer_size = jpegBufferSize;
+    config.fb_count = _frameBufferCount;
+    config.jpeg_buffer_size = _jpegBufferSize;
 
     return config;
   }

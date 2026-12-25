@@ -11,7 +11,7 @@ enum class CamState {
 
 class StatusLed {
 public:
-  // * the only one instance of the object
+  // ! the only one instance of the object - singleton
   static StatusLed& getInstance() {
     static StatusLed instance;
     return instance;
