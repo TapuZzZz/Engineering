@@ -2,6 +2,7 @@ from core.cam.frame_builder import FrameBuilder
 from core.cam.frame_receiver import FrameReceiver
 from core.MdnsHelper import MdnsHelper
 from core.cam.keep_alive_client import KeepAlive
+from core.model.modelApi import AirplaneDetector
 from pathlib import Path
 import time
 import cv2
@@ -23,7 +24,9 @@ def main():
     while hardware_ip is None:
         hardware_ip = mdns.find_ip("misa-hardware.local.")
     """
-
+    
+    detector = AirplaneDetector()
+    
     keep_alive = KeepAlive(camera_ip)
     keep_alive.start()
 

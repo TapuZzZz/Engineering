@@ -1,0 +1,5 @@
+train: images/
+val: images/
+names:
+  0: Boeing747
+  1: F22
