@@ -18,7 +18,7 @@ public:
   // * sends one full frame, returns false if a chunk failed
   static bool sendFrame(camera_fb_t* frame) {
     bool sent = sendAllChunks(frame);
-    _frameId++; // * circular (mod 2^16)
+    _frameId++; // * circular (mod 2^16 - uint16)
 
     return sent;
   }
@@ -34,15 +34,15 @@ private:
   // * 0 means the system picks a free port to send from
   inline static const uint16_t _anyFreePort = 0;
 
-  // ! must match the Server side
   inline static const size_t _headerSize = 6;
 
-  // * header + data must stay below about 1470 bytes, the limit of one WiFi packet
+  // ! header + data must stay below 1460 bytes, the size of the library's send buffer
   inline static const size_t _chunkDataMaxSize = 1400;
 
   // * a short break between chunks, so the network can keep up
   inline static const unsigned long _chunkDelayMs = 2;
 
+  // * params for retry sending same chunck in the frame - prevents Wifi Buffer errors
   inline static const int _maxAttempts = 3;
   inline static const unsigned long _retryDelayMs = 5;
 
