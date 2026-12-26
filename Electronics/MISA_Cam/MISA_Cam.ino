@@ -10,6 +10,7 @@ const unsigned long frameIntervalMs = 1000 / fpsTarget;
 unsigned long lastFrameMs = 0;
 
 const unsigned long restartDelayMs = 5000;
+const unsigned long serverSearchDelayMs = 1000;
 
 const unsigned long wifiLostTimeoutMs = 10000;
 bool isWifiLost = false;
@@ -31,11 +32,7 @@ void setup() {
     restartSystem();
   }
 
-  IPAddress serverIp = MdnsHelper::findServer();
-
-  if (!MdnsHelper::isFound(serverIp)) {
-    restartSystem();
-  }
+  IPAddress serverIp = waitForServer();
 
   if (!FrameSender::begin(serverIp)) {
     restartSystem();
@@ -66,14 +63,31 @@ void loop() {
 // * helper functions - keep the main loop clean
 // ! they stay here and not inside a class, because each one combines several classes
 
+void waitWithBlink(unsigned long waitMs) {
+  unsigned long startMs = millis();
+
+  while (millis() - startMs < waitMs) {
+    StatusLed::getInstance().updateBlink();
+  }
+}
+
+IPAddress waitForServer() {
+  StatusLed::getInstance().updateState(CamState::WAITING);
+
+  IPAddress serverIp = MdnsHelper::findServer();
+
+  while (!MdnsHelper::isFound(serverIp)) {
+    waitWithBlink(serverSearchDelayMs);
+    serverIp = MdnsHelper::findServer();
+  }
+
+  return serverIp;
+}
+
 void restartSystem() {
   StatusLed::getInstance().setState(CamState::ERROR);
 
-  unsigned long restartStartMs = millis();
-
-  while (millis() - restartStartMs < restartDelayMs) {
-    StatusLed::getInstance().updateBlink();
-  }
+  waitWithBlink(restartDelayMs);
 
   ESP.restart();
 }

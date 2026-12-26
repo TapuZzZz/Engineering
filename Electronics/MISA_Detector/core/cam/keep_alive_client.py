@@ -2,6 +2,7 @@ import socket
 import time
 import threading
 
+
 class KeepAlive:
     _CAM_PORT = 45000
     _TIMEOUT_SECONDS = 1
@@ -18,12 +19,11 @@ class KeepAlive:
     
     def _run(self):
         while True:
-            self._send_keep_alive()
-            time.sleep(self._INTERVAL_SECONDS)
             try:
                 self._send_keep_alive()
             except OSError:
                 print("camera is not responding")
+            time.sleep(self._INTERVAL_SECONDS)
                 
     def start(self):
         thread = threading.Thread(target=self._run, daemon=True)

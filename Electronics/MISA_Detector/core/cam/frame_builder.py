@@ -1,4 +1,6 @@
 import struct
+import numpy as np
+import cv2
 
 
 class FrameBuilder:
@@ -26,7 +28,9 @@ class FrameBuilder:
         if len(self._chunks) < self._chunk_count:
             return None
 
-        return self._join_chunks()
+        bin_frame = self._join_chunks()
+
+        return self._convert_format(bin_frame)
 
     def _start_new_frame(self, frame_id, chunk_count):
         self._frame_id = frame_id
@@ -40,3 +44,12 @@ class FrameBuilder:
             frame += self._chunks[chunk_index]
 
         return frame
+
+    def _convert_format(self, bin_frame):
+        np_frame = np.frombuffer(bin_frame, dtype=np.uint8)
+        img = cv2.imdecode(np_frame, cv2.IMREAD_COLOR)
+
+        if img is None:
+            return None
+
+        return cv2.rotate(img, cv2.ROTATE_90_CLOCKWISE)
