@@ -3,7 +3,7 @@ from ultralytics import YOLO
 
 
 class AirplaneDetector:
-    _MODEL_PATH = Path(__file__).parent / "Best.pt"
+    _MODEL_PATH = Path(__file__).parent / "AirplaneDetectionModel.pt"
     _MIN_CONFIDENCE = 0.4
 
     def __init__(self):
