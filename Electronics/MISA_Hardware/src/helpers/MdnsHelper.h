@@ -2,23 +2,27 @@
 
 #include <ESPmDNS.h>
 
-class MdnsHelper {
+class MdnsHelper
+{
 public:
   MdnsHelper() = delete;
 
-  static bool begin() {
+  static bool begin()
+  {
     return MDNS.begin(_hostName);
   }
 
-  static IPAddress findServer() {
+  static IPAddress findServer()
+  {
     return MDNS.queryHost(_serverName);
   }
 
-  static bool isFound(IPAddress ip) {
+  static bool isFound(IPAddress ip)
+  {
     return ip != IPAddress(0, 0, 0, 0);
   }
 
 private:
-  inline static const char* const _hostName = "esp-activator";
-  inline static const char* const _serverName = "misa-server";
+  inline static const char *const _hostName = "misa-hardware";
+  inline static const char *const _serverName = "misa-server";
 };

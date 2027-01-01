@@ -1,5 +1,3 @@
 train: images/
-val: images/
-names:
-  0: Boeing747
-  1: F22
+val: labels/
+names: ["Boeing747", "F22"]

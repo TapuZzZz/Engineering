@@ -1,6 +1,5 @@
 import socket
 
-
 class FrameReceiver:
     _PORT = 46000
     _BUFFER_SIZE = 1024 * 1024
