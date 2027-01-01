@@ -40,25 +40,15 @@ void setup() {
     delay(1000);
   }
 
-  DisplayController::getInstance().showInfo("Finding server  ");
-
-  IPAddress serverIp = MdnsHelper::findServer();
-
-  while (!MdnsHelper::isFound(serverIp)) {
-    delay(1000);
-    serverIp = MdnsHelper::findServer();
-  }
-
-  DisplayController::getInstance().showInfo("Server connect  ");
-
-  while (!TcpReporter::begin(serverIp)) {
-    delay(1000);
-  }
-
-  DisplayController::getInstance().showState(DisplayState::ACTIVE);
+  waitForServer();
 }
 
 void loop() {
+  if (!TcpReporter::isConnected()) {
+    waitForServer();
+    return;
+  }
+
   MotorCommand command;
 
   if (UdpCommands::hasCommand() && UdpCommands::readCommand(command)) {
@@ -71,6 +61,38 @@ void loop() {
 
   refreshDisplay();
   sendStatus();
+}
+
+void waitForServer() {
+  LaserController::getInstance().off();
+  ServoController::getInstance().goHome();
+  DisplayController::getInstance().showState(DisplayState::WAITING);
+
+  while (!connectToServer()) {
+    delay(1000);
+  }
+
+  DisplayController::getInstance().showState(DisplayState::ACTIVE);
+}
+
+bool connectToServer() {
+  if (!WifiHelper::isConnected()) {
+    DisplayController::getInstance().showInfo("WiFi connecting ");
+
+    if (!WifiHelper::begin()) {
+      return false;
+    }
+  }
+
+  DisplayController::getInstance().showInfo("Finding server  ");
+  IPAddress serverIp = MdnsHelper::findServer();
+
+  if (!MdnsHelper::isFound(serverIp)) {
+    return false;
+  }
+
+  DisplayController::getInstance().showInfo("Server connect  ");
+  return TcpReporter::begin(serverIp);
 }
 
 void refreshDisplay() {
