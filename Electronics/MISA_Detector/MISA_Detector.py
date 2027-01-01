@@ -4,16 +4,16 @@ from core.cam.frame_builder import FrameBuilder
 from core.cam.frame_receiver import FrameReceiver
 from core.cam.keep_alive_client import KeepAlive
 from core.hardware.updates_server import UpdatesServer
+from core.cam.live_frame import LiveFrame
 from core.model.model_api import AirplaneDetector
-from pathlib import Path
-import time
-import cv2
 
 def main():
+    live_frame = LiveFrame()
+
     updates_server = UpdatesServer()
     updates_server.start()
 
-    dashboard_server = DashboardServer(updates_server)
+    dashboard_server = DashboardServer(updates_server, live_frame)
     dashboard_server.start()
 
     mdns = MdnsHelper()
@@ -35,32 +35,22 @@ def main():
     keep_alive = KeepAlive(camera_ip)
     keep_alive.start()
 
-    IMAGES_FOLDER = Path(__file__).parent / "data"
-    IMAGES_FOLDER.mkdir(exist_ok=True)
+    try:
+        while True:
+            packet = receiver.receive_packet()
+            if packet is None:
+                continue
 
-    while True:
-        packet = receiver.receive_packet()
-        if packet is None:
-            if cv2.waitKey(1) == ord("q"):
-                break
-            continue
+            img = builder.add_packet(packet)
 
-        img = builder.add_packet(packet)
+            if img is not None:
+                live_frame.update(img)
 
-        if img is not None:
-            cv2.imshow("MISA CAM", img)
-            key = cv2.waitKey(1)
-
-            if key == ord("q"):
-                break
-
-            elif key == ord("s"):
-                file_path = IMAGES_FOLDER / f"misa_{int(time.time())}.jpg"
-                cv2.imwrite(str(file_path), img)
+    except KeyboardInterrupt:
+        print("MISA stopped")
 
     receiver.close()
     mdns.close()
-    cv2.destroyAllWindows()
 
 
 if __name__ == "__main__":
